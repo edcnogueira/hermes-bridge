@@ -97,7 +97,9 @@ var _ = Describe("hermes-bridge", func() {
 
 	macAnswers := func(answer string) <-chan bridge.Command {
 		got := make(chan bridge.Command, 1)
+		done := make(chan struct{})
 		go func() {
+			defer close(done)
 			defer GinkgoRecover()
 			code, body := mac("GET", "/v1/poll?wait=10", pluginToken, "")
 			Expect(code).To(Equal(http.StatusOK), body)
@@ -107,6 +109,7 @@ var _ = Describe("hermes-bridge", func() {
 			Expect(code).To(Equal(http.StatusNoContent))
 			got <- cmd
 		}()
+		DeferCleanup(func() { <-done })
 		Eventually(func() bool { online, _ := b.Mac(); return online }).Should(BeTrue())
 		return got
 	}
@@ -253,7 +256,7 @@ var _ = Describe("hermes-bridge", func() {
 		job = structured(call("job_get", map[string]any{"id": id}))
 		Expect(job).To(And(
 			HaveKeyWithValue("state", "done"),
-			HaveKeyWithValue("exit_status", BeNumerically("==", 0)),
+			HaveKeyWithValue("exit_status", Equal(json.Number("0"))),
 			HaveKeyWithValue("result", "Report written."),
 			HaveKeyWithValue("files", []any{reportPath}),
 		))
@@ -273,7 +276,7 @@ var _ = Describe("hermes-bridge", func() {
 		code, _ = mac("POST", "/v1/jobs/"+failed+"/done", pluginToken, `{"status":3,"result":""}`)
 		Expect(code).To(Equal(http.StatusNoContent))
 		job = structured(call("job_get", map[string]any{"id": failed}))
-		Expect(job).To(And(HaveKeyWithValue("state", "failed"), HaveKeyWithValue("exit_status", BeNumerically("==", 3))))
+		Expect(job).To(And(HaveKeyWithValue("state", "failed"), HaveKeyWithValue("exit_status", Equal(json.Number("3")))))
 		Expect(sentMessages()[2]).To(Equal([]string{
 			"hermes", "send", "--to", "telegram", "❌ Tarefa falhou (status 3) · site\njob " + failed + "\n\n(sem resumo)",
 		}))
