@@ -97,7 +97,9 @@ var _ = Describe("hermes-bridge", func() {
 
 	macAnswers := func(answer string) <-chan bridge.Command {
 		got := make(chan bridge.Command, 1)
+		done := make(chan struct{})
 		go func() {
+			defer close(done)
 			defer GinkgoRecover()
 			code, body := mac("GET", "/v1/poll?wait=10", pluginToken, "")
 			Expect(code).To(Equal(http.StatusOK), body)
@@ -107,6 +109,7 @@ var _ = Describe("hermes-bridge", func() {
 			Expect(code).To(Equal(http.StatusNoContent))
 			got <- cmd
 		}()
+		DeferCleanup(func() { <-done })
 		Eventually(func() bool { online, _ := b.Mac(); return online }).Should(BeTrue())
 		return got
 	}
