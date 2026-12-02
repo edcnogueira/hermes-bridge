@@ -253,7 +253,7 @@ var _ = Describe("hermes-bridge", func() {
 		job = structured(call("job_get", map[string]any{"id": id}))
 		Expect(job).To(And(
 			HaveKeyWithValue("state", "done"),
-			HaveKeyWithValue("exit_status", BeNumerically("==", 0)),
+			HaveKeyWithValue("exit_status", Equal(json.Number("0"))),
 			HaveKeyWithValue("result", "Report written."),
 			HaveKeyWithValue("files", []any{reportPath}),
 		))
@@ -273,7 +273,7 @@ var _ = Describe("hermes-bridge", func() {
 		code, _ = mac("POST", "/v1/jobs/"+failed+"/done", pluginToken, `{"status":3,"result":""}`)
 		Expect(code).To(Equal(http.StatusNoContent))
 		job = structured(call("job_get", map[string]any{"id": failed}))
-		Expect(job).To(And(HaveKeyWithValue("state", "failed"), HaveKeyWithValue("exit_status", BeNumerically("==", 3))))
+		Expect(job).To(And(HaveKeyWithValue("state", "failed"), HaveKeyWithValue("exit_status", Equal(json.Number("3")))))
 		Expect(sentMessages()[2]).To(Equal([]string{
 			"hermes", "send", "--to", "telegram", "❌ Tarefa falhou (status 3) · site\njob " + failed + "\n\n(sem resumo)",
 		}))
