@@ -1,0 +1,5 @@
+name: hermes-bridge-approval
+version: "1.0"
+description: Signs every Tern (hermes-bridge) tool call so the Mac accepts it, and asks the user to approve the ones that type or run something there.
+requires_env:
+  - HERMES_BRIDGE_APPROVAL_SECRET

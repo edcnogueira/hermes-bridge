@@ -1,0 +1,6 @@
+/bin/
+/data/
+.env
+.DS_Store
+.idea/
+__pycache__/

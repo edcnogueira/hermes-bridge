@@ -1,0 +1,14 @@
+[Unit]
+Description=hermes-bridge: queue and MCP server between Hermes and Tern on the Mac
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/services/hermes-bridge/.env
+ExecStart=%h/services/hermes-bridge/bin/hermes-bridge
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,6 @@
+schema = 1
+id = "hermes-bridge"
+name = "Hermes Bridge"
+version = "0.1.0"
+description = "Lets Hermes read panes and start omp jobs on this Mac, over outbound HTTPS and only with calls Hermes signed."
+host = "host.luau"

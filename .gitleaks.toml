@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fixed fake secret in the Luau test fixture"
+regexes = ['''^0123456789abcdef0123456789abcdef$''']
